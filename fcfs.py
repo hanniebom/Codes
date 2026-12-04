@@ -9,7 +9,6 @@ def get_number(question, minimum):
         except ValueError:
             print("Invalid input. Please enter a whole number.")
 
-
 # INPUT: Default test data or validated custom user input
 def fetch_user_input():
     while True:
@@ -27,7 +26,6 @@ def fetch_user_input():
         else:
             print("Invalid choice. Please enter 1 or 2.")
     
-
     num_of_procs = get_number("Enter the number of processes: ", 1)
     processes = []
 
@@ -37,7 +35,6 @@ def fetch_user_input():
         processes.append([f"P{proc_count}", burst_time])
 
     return processes, num_of_procs
-
 
 # ALGORITHM: Scheduling logic and calculations
 def fcfs_alg(processes, num_of_procs):
@@ -62,7 +59,6 @@ def fcfs_alg(processes, num_of_procs):
     avg_turnaround_time = total_turnaround_time / num_of_procs
 
     return results, avg_waiting_time, avg_turnaround_time
-
 
 # OUTPUT: Print formatted results table
 def print_results_table(results, avg_waiting_time, avg_turnaround_time):
