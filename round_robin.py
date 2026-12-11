@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt
 # INPUT: Default test data or validated custom user input
 def fetch_user_input():
     while True:
-        choice = input("Press 1 for default data or 2 for custom input or 3 to load from a file:")
+        choice = input("Press 1 for default data, 2 for custom input, or 3 to load from a file:")
         if choice == "1":
             processes = [
                 ["P1", 0, 5],
@@ -73,11 +73,11 @@ def load_from_file():
                 lines = [line for line in lines if line]
 
             if not lines:
-                raise ValueError("the file is empty")
+                raise ValueError("The file is empty.")
 
             time_quantum = int(lines[0])
             if time_quantum < 1:
-                raise ValueError("time quantum must be at least 1")
+                raise ValueError("Time quantum must be at least 1.")
 
             processes = []
             for line in lines[1:]:
@@ -88,18 +88,18 @@ def load_from_file():
                 elif len(parts) == 3:
                     name, arrival_time, burst_time = parts
                 else:
-                    raise ValueError(f"'{line}' should have 2 or 3 values")
+                    raise ValueError(f"'{line}' should have 2 or 3 values.")
 
                 arrival_time, burst_time = int(arrival_time), int(burst_time)
                 if arrival_time < 0 or burst_time < 1:
-                    raise ValueError(f"'{line}' needs arrival >= 0 and burst >= 1")
+                    raise ValueError(f"'{line}' needs arrival >= 0 and burst >= 1.")
                 if any(proc[0] == name for proc in processes):
-                    raise ValueError(f"duplicate process name '{name}'")
+                    raise ValueError(f"Duplicate process name '{name}'")
 
                 processes.append([name, arrival_time, burst_time])
 
             if not processes:
-                raise ValueError("no processes found after the time quantum")
+                raise ValueError("No processes found after the time quantum.")
 
             return processes, time_quantum, len(processes)
 
