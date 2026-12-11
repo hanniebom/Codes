@@ -1,10 +1,40 @@
-#note to self:
-# add a desc for each function [], write the rest of the comments [], 
-# fix waiting time, (UPDATE, it was actually counting, the test data tricked me LOL) [DONE], 
-# add file input choice [], add the option to esc if the user wants to finish the program early
-# add visual presentation (gantt chart) (optional)
+# note to self:
+#  add a desc for each function [], write the rest of the comments [], 
+
+
+
+# DONE:
+#  fix waiting time, (UPDATE, it was actually counting, the test data tricked me LOL) [DONE]
+#  add visual presentation (gantt chart) (optional)
+#  add file input choice [] 
+#  add the option to esc if the user wants to finish the program early
+
 
 from collections import deque
+import pandas as pd                
+import matplotlib.pyplot as plt
+
+# INPUT: Default test data or validated custom user input
+def fetch_user_input():
+    while True:
+        choice = input("Press 1 for default data or 2 for custom input or 3 to load from a file:")
+        if choice == "1":
+            processes = [
+                ["P1", 0, 5],
+                ["P2", 5, 3],
+                ["P3", 16, 7],
+                ["P4", 10, 2]
+            ]
+            time_quantum = 2
+            return processes, time_quantum, len(processes)
+
+        elif choice == "2":
+            return input_by_hand()
+
+        elif choice == "3":
+            return load_from_file()
+        else:
+            print("Invalid choice. Please enter 1, 2, or 3.")
 
 # Helper function to validate whole number inputs
 def get_number(question, minimum):
@@ -18,26 +48,7 @@ def get_number(question, minimum):
             print("Invalid input. Please enter a whole number.")
 
 
-# INPUT: Default test data or validated custom user input
-def fetch_user_input():
-    while True:
-        choice = input("Press 1 for Default Data or 2 for Custom Input: ")
-        if choice == "1":  #those are test values
-            processes = [
-                ["P1", 0, 5],
-                ["P2", 2, 3],
-                ["P3", 16, 7],
-                ["P4", 6, 2]
-            ]
-            time_quantum = 2
-            return processes, time_quantum, len(processes)
-        
-        elif choice == "2":
-            break
-
-        else:
-            print("Invalid choice. Please enter 1 or 2.")
-
+def input_by_hand():
     num_of_procs = get_number("Enter the number of processes: ", 1)
     processes = []
 
@@ -50,6 +61,54 @@ def fetch_user_input():
     time_quantum = get_number("\nEnter the Time Quantum: ", 1)
 
     return processes, time_quantum, num_of_procs
+
+
+def load_from_file():
+    while True:
+        path = input("Enter the file path: ").strip().strip('"')
+        try:
+            with open(path) as file:
+                # Drop comments and blank lines
+                lines = [line.split("#")[0].strip() for line in file]
+                lines = [line for line in lines if line]
+
+            if not lines:
+                raise ValueError("the file is empty")
+
+            time_quantum = int(lines[0])
+            if time_quantum < 1:
+                raise ValueError("time quantum must be at least 1")
+
+            processes = []
+            for line in lines[1:]:
+                parts = line.split()
+                if len(parts) == 2:
+                    name = f"P{len(processes) + 1}"
+                    arrival_time, burst_time = parts
+                elif len(parts) == 3:
+                    name, arrival_time, burst_time = parts
+                else:
+                    raise ValueError(f"'{line}' should have 2 or 3 values")
+
+                arrival_time, burst_time = int(arrival_time), int(burst_time)
+                if arrival_time < 0 or burst_time < 1:
+                    raise ValueError(f"'{line}' needs arrival >= 0 and burst >= 1")
+                if any(proc[0] == name for proc in processes):
+                    raise ValueError(f"duplicate process name '{name}'")
+
+                processes.append([name, arrival_time, burst_time])
+
+            if not processes:
+                raise ValueError("no processes found after the time quantum")
+
+            return processes, time_quantum, len(processes)
+
+        except FileNotFoundError:
+            print("File not found. Please check the path and try again.")
+        except ValueError as error:
+            print(f"Invalid file: {error}. Please fix it and try again.")
+
+
 
 #Algorithm: Scheduling logic and calculations
 def round_robin_alg(processes, time_quantum, num_of_procs):
@@ -66,6 +125,8 @@ def round_robin_alg(processes, time_quantum, num_of_procs):
     completion_time = [0] * num_of_procs
     current_time = 0
 
+    timeline = []
+    
     while num_of_completed_procs < num_of_procs:
 
         while next_to_arrive < num_of_procs and processes[arrival_order[next_to_arrive]][1]<= current_time:
@@ -82,8 +143,10 @@ def round_robin_alg(processes, time_quantum, num_of_procs):
 
         #run it for one quantum time, or less if it finishes sooner
         run_time = min(time_quantum, remaining_time[next_proc_to_run])
+        start_time = current_time
         current_time += run_time
         remaining_time[next_proc_to_run] -= run_time
+        timeline.append([processes[next_proc_to_run][0], start_time, current_time])
 
         # Processes that arrived while next_proc_to_run was running go in before next_proc_to_run is re-queued into ready_procs_queue
         while next_to_arrive < num_of_procs and processes[arrival_order[next_to_arrive]][1] <= current_time:
@@ -117,7 +180,7 @@ def round_robin_alg(processes, time_quantum, num_of_procs):
     #Averages: Average waiting time, average turnaround time
     avg_waiting_time = total_waiting_time / num_of_procs
     avg_turnaround_time = total_turnaround_time / num_of_procs
-    return results, avg_waiting_time, avg_turnaround_time
+    return results, avg_waiting_time, avg_turnaround_time, timeline
 
 
 #Output: Print formatted results table
@@ -135,6 +198,39 @@ def print_results_table(results, avg_waiting_time, avg_turnaround_time):
     print(f"Average turnaround time: {avg_turnaround_time:.2f}")
     print("*" * 84, "\n")
 
-processes, time_quantum, num_of_procs = fetch_user_input()
-results, avg_waiting_time, avg_turnaround_time = round_robin_alg(processes, time_quantum, num_of_procs)
-print_results_table(results, avg_waiting_time, avg_turnaround_time)
+
+def visual_gantt_chart(timeline, processes):
+    df = pd.DataFrame(timeline, columns=["Process", "Start", "End"])
+    df["Duration"] = df["End"] - df["Start"]
+    #print(df)
+
+    names = [proc[0] for proc in processes]
+    row_of = {name: i for i, name in enumerate(names)}
+    colors = plt.get_cmap("tab10")
+
+    fig, ax = plt.subplots(figsize=(10, 1.2 + 0.6 * len(names)))
+    ax.barh(
+        y=df["Process"].map(row_of),
+        width=df["Duration"],
+        left=df["Start"],
+        color=[colors(row_of[name] % 10) for name in df["Process"]],
+        edgecolor="black",
+    )
+
+    ax.set_yticks(range(len(names)))
+    ax.set_yticklabels(names)
+    ax.invert_yaxis()                     
+    ax.set_xticks(range(0, int(df["End"].max()) + 1))
+    ax.set_xlabel("Time")
+    ax.set_title("Round Robin Gantt Chart")
+    ax.grid(axis="x", linestyle="--", alpha=0.5)
+    fig.tight_layout()
+    plt.show()
+
+try:
+    processes, time_quantum, num_of_procs = fetch_user_input()
+    results, avg_waiting_time, avg_turnaround_time, timeline = round_robin_alg(processes, time_quantum, num_of_procs)
+    print_results_table(results, avg_waiting_time, avg_turnaround_time)
+    visual_gantt_chart(timeline, processes)
+except (KeyboardInterrupt, EOFError):
+    print("\nQuiting program early...")
