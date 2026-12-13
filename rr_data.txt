@@ -1,0 +1,7 @@
+# put time quantum first, and then the data of each process in separate lines
+#
+#
+2           # time quantum
+P1 0 5      # name, arrival, burst
+P2 1 3
+4 2   	# in case user did not add a name for the process 
