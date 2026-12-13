@@ -20,10 +20,11 @@ def fetch_user_input():
         choice = input("Press 1 for default data, 2 for custom input, or 3 to load from a file:")
         if choice == "1":
             processes = [
-                ["P1", 0, 5],
-                ["P2", 5, 3],
-                ["P3", 16, 7],
-                ["P4", 10, 2]
+                ["P1", 0, 7],
+                ["P2", 1, 4],
+                ["P3", 2, 4],
+                ["P4", 5, 5],
+                ["P5", 20, 3]
             ]
             time_quantum = 2
             return processes, time_quantum, len(processes)
