@@ -1,15 +1,3 @@
-# note to self:
-#  add a desc for each function [], write the rest of the comments [], 
-
-
-
-# DONE:
-#  fix waiting time, (UPDATE, it was actually counting, the test data tricked me LOL) [DONE]
-#  add visual presentation (gantt chart) (optional)
-#  add file input choice [] 
-#  add the option to esc if the user wants to finish the program early
-
-
 from collections import deque
 import pandas as pd                
 import matplotlib.pyplot as plt
