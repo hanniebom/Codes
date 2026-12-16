@@ -222,4 +222,4 @@ try:
     print_results_table(results, avg_waiting_time, avg_turnaround_time)
     visual_gantt_chart(timeline, processes)
 except (KeyboardInterrupt, EOFError):
-    print("\nQuiting program early...")
+    print("\nQuitting program early...")
