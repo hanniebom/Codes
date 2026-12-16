@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 # INPUT: Default test data or validated custom user input
 def fetch_user_input():
     while True:
-        choice = input("Press 1 for default data, 2 for custom input, or 3 to load from a file:")
+        choice = input("Press 1 for default data, 2 for custom input, or 3 to load from a file (or to quit press Ctrl + C/Z/D):")
         if choice == "1":
             processes = [
                 ["P1", 0, 7],
