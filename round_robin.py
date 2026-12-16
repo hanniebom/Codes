@@ -4,14 +4,18 @@ import matplotlib.pyplot as plt
 
 # INPUT: Default test data or validated custom user input
 def fetch_user_input():
+    """Fetches user input by giving the user 3 choices to input the data,
+     Choice 1: using the code's stored data,
+     Choice 2: inputting data manually one by one by hand
+     choice 3: loading the data from a text file"""
     while True:
         choice = input("Press 1 for default data, 2 for custom input, or 3 to load from a file (or to quit press Ctrl + C/Z/D):")
         if choice == "1":
             processes = [
                 ["P1", 0, 7],
-                ["P2", 1, 4],
-                ["P3", 2, 4],
-                ["P4", 5, 5],
+                ["P2", 2, 4],
+                ["P3", 2, 5],
+                ["P4", 3, 10],
                 ["P5", 20, 3]
             ]
             time_quantum = 2
@@ -25,8 +29,8 @@ def fetch_user_input():
         else:
             print("Invalid choice. Please enter 1, 2, or 3.")
 
-# Helper function to validate whole number inputs
 def get_number(question, minimum):
+    """Helper function to validate whole number inputs"""
     while True:
         try:
             num = int(input(question))
@@ -38,6 +42,7 @@ def get_number(question, minimum):
 
 
 def input_by_hand():
+    """Lets the user enter time quantum and processes by hand"""
     num_of_procs = get_number("Enter the number of processes: ", 1)
     processes = []
 
@@ -53,6 +58,7 @@ def input_by_hand():
 
 
 def load_from_file():
+    """Loads data from a file"""
     while True:
         path = input("Enter the file path: ").strip().strip('"')
         try:
@@ -101,6 +107,7 @@ def load_from_file():
 
 #Algorithm: Scheduling logic and calculations
 def round_robin_alg(processes, time_quantum, num_of_procs):
+    """The CPU scheduling algorithm for the Round robin, in addition to calculations"""
 
     arrival_order = sorted(range(num_of_procs), key= lambda i: processes[i][1])
     next_to_arrive = 0
@@ -174,6 +181,7 @@ def round_robin_alg(processes, time_quantum, num_of_procs):
 
 #Output: Print formatted results table
 def print_results_table(results, avg_waiting_time, avg_turnaround_time):
+    """Prints the calculations and processes in a presentable way"""
     print("RR".center(84))
     print("*" * 84)
     print(f"{'Process':<12} {'Arrival':<12} {'Burst':<12} {'Completion':<12} {'Turnaround':<12} {'Waiting':<12}")
@@ -189,9 +197,9 @@ def print_results_table(results, avg_waiting_time, avg_turnaround_time):
 
 
 def visual_gantt_chart(timeline, processes):
+    """Prints out a gantt chart to see the process visually"""
     df = pd.DataFrame(timeline, columns=["Process", "Start", "End"])
     df["Duration"] = df["End"] - df["Start"]
-    #print(df)
 
     names = [proc[0] for proc in processes]
     row_of = {name: i for i, name in enumerate(names)}
