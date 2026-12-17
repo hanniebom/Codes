@@ -1,9 +1,9 @@
 # put time quantum first, and then the data of each process in separate lines
 #
 #
-3           # time quantum
-P1 0 7      # name, arrival, burst
-P2 1 4
-P3 2 4
-P4 5 5
+2           # time quantum
+P1 0 7      # name arrival burst
+P2 2 4
+P3 2 5
+P4 3 10
 20 3        # (this is P5) in case user did not add a name for the process, the process will be named via the code
